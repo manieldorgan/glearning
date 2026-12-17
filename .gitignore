@@ -12,9 +12,6 @@ dist/
 # macOS
 .DS_Store
 
-# Generated figures (rerun the experiments to recreate)
-figures/
-
 # Local scratch and editor settings
 .vscode/
 todo.md

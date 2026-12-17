@@ -1,8 +1,6 @@
 # glearning
  
-Graph-based semi-supervised learning, implemented from scratch in NumPy/SciPy, with each addition validated, tested, and written up as an experiment.
- 
-**Status (Nov 2026):** binary Laplace learning on Euclidean $k$-NN graphs, with a test suite and two experiments. Validation against [GraphLearning](https://github.com/jwcalder/GraphLearning), sparse solvers, multiclass, Poisson learning, Fermat-distance graphs and active learning are planned, in that order.
+Graph-based semi-supervised learning and related tools, implemented from scratch in NumPy/SciPy, with each addition validated, tested, and written up as an experiment.
  
 ## Install
  
@@ -20,19 +18,23 @@ import numpy as np
 from scipy.sparse import csgraph
 from sklearn.datasets import make_moons
 import glearning as glr
- 
+
 X, t = make_moons(n_samples=500, noise=0.1, random_state=0)
-t = 2 * t - 1                                  # labels in {-1, +1}
- 
-W = glr.build_graph(X, k=10)                   # sigma defaults to the median k-NN distance
+t = 2 * t - 1  # labels in {-1, +1}
+
+W = glr.build_graph(X, k=10)  # sigma defaults to the median k-NN distance
 W.eliminate_zeros()
 n_comp, comp = csgraph.connected_components(W, directed=False)
- 
+
 rng = np.random.default_rng(0)
-labeled = np.concatenate([rng.choice(np.where(t == s)[0], 2, replace=False) for s in (1, -1)])
-assert set(comp[labeled]) == set(range(n_comp)), "every component needs a label"
- 
-L = glr.laplacian_sparse(W).toarray()          # dense solve for now
+labeled = np.concatenate(
+    [rng.choice(np.where(t == s)[0], 2, replace=False) for s in (1, -1)]
+)
+assert set(comp[labeled]) == set(range(n_comp)), (
+    "every component needs a label"
+)
+
+L = glr.laplacian_sparse(W).toarray()  # dense solve for now
 u = glr.laplace_learning(L, labeled, t[labeled])
 pred = np.sign(u)
 ```
@@ -72,8 +74,15 @@ tests/
     helpers.py      # test-only utilities
     test_graph.py, test_laplacian.py, test_solvers.py   # one per module
 experiments/
-    01_two_moons/       # Laplace learning on two moons: baseline, k-sigma sweep, failure modes
-    02_agreement_bowl/  # what the cluster assumption implies for two nearby points
+    01_two_moons/
+        figures/
+        code and writeup
+    02_agreement_bowl/
+        figures/
+        code and writeup
+    .
+    .
+    .
 ```
  
 ## Extending the package
@@ -102,18 +111,10 @@ Most of my additions follow the same workflow, on their own branch:
  
 | | Experiment | Finding |
 | --- | --- | --- |
-| 01 | [Two moons](experiments/01_two_moons/) | 100% from 4 labels; robust over a wide $(k, \sigma)$ range; fails by disconnection (small $k$) and label leakage (large $\sigma$). The small-$\sigma$ "failure" is float64 rounding: exact arithmetic gives 100%. |
-| 02 | [Agreement bowl](experiments/02_agreement_bowl/) | Two nearby points share a label with probability $\sum_i p_i^2$, between $1/k$ and $1$: the smoothness assumption is only informative where one class dominates. |
+| 01 | [Agreement bowl](experiments/02_agreement_bowl/) | Two nearby points share a label with probability $\sum_i p_i^2$, between $1/k$ and $1$: the smoothness assumption is only informative where one class dominates. |
+| 02 | [Two moons](experiments/01_two_moons/) | 100% from 4 labels; robust over a wide $(k, \sigma)$ range; fails by disconnection (small $k$) and label leakage (large $\sigma$). The small-$\sigma$ "failure" is float64 rounding: exact arithmetic gives 100%. |
+
  
-## Roadmap
- 
-1. Real datasets (MNIST subsets) and a validation suite against GraphLearning
-2. Sparse direct and conjugate-gradient solvers
-3. Multiclass Laplace learning
-4. Poisson learning
-5. Low-label-rate behavior as dimension grows (Laplace vs. Poisson)
-6. Fermat-distance graphs
-7. Active learning, then reproducing a MALADY result
 ## References
  
 - J. Calder, *GraphLearning* Python package: <https://github.com/jwcalder/GraphLearning>
