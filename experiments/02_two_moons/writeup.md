@@ -1,4 +1,4 @@
-# Two moons & Laplace learning from scratch
+# Laplace Learning on two moons from scratch
 ## 1. Summary and setup
 Laplace learning, implemented from scratch, classifies two moons perfectly from 4 labels and is robust across a wide range of graph settings. It genuinely fails in two ways at the edges: 
 - disconnected data clusters when $k$ is too small
