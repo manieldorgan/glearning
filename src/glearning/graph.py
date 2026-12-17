@@ -2,6 +2,7 @@ import numpy as np
 from scipy import sparse as sp
 from sklearn.neighbors import kneighbors_graph, radius_neighbors_graph
 
+
 ### Helper
 def symmetrize(W):
     """
@@ -12,7 +13,7 @@ def symmetrize(W):
 
 
 ### Stage 1
-def knn_distances(X,k):
+def knn_distances(X, k):
     """
     points, num of nearest neighbors -> sparse D
     """
@@ -26,7 +27,7 @@ def gaussian_weights(D, sigma):
     """
 
     W = D.copy()
-    W.data = np.exp(-(D.data / sigma) ** 2)    
+    W.data = np.exp(-((D.data / sigma) ** 2))
 
     return W
 
@@ -34,8 +35,8 @@ def gaussian_weights(D, sigma):
 def build_graph(X, k, sigma=None, metric="euclidean", p=None):
     """
     Builds sparse symmetric graph W from:
-    - X (data), 
-    - k (number of nearest neighbors), 
+    - X (data),
+    - k (number of nearest neighbors),
     - sigma (weight sensitivty),
     - metric (choice of distance measure)
     - p (to be implemented)
@@ -43,9 +44,11 @@ def build_graph(X, k, sigma=None, metric="euclidean", p=None):
 
     if metric == "euclidean":
         D = knn_distances(X, k)
-    else: 
-        raise ValueError(f"unknown metric {metric!r}") # only euclidean for now
-    
+    else:
+        raise ValueError(
+            f"unknown metric {metric!r}"
+        )  # only euclidean for now
+
     if sigma is None:
         sigma = np.median(D.data)
 
