@@ -52,12 +52,10 @@ tests/
     helpers.py      # test-only utilities
     test_graph.py, test_laplacian.py, test_solvers.py   # one per module
 experiments/
-    01_two_moons/
-        figures/
-        code and writeup
-    02_agreement_bowl/
-        figures/
-        code and writeup
+    NN_name/
+        results/
+        experiment.py
+        README.md
     .
     .
     .
@@ -89,8 +87,8 @@ Most of my additions follow the same workflow, on their own branch:
  
 | | Experiment | Finding |
 | --- | --- | --- |
-| 01 | [Agreement bowl](experiments/02_agreement_bowl/) | Two nearby points share a label with probability $\sum_i p_i^2$, between $1/k$ and $1$: the smoothness assumption is only informative where one class dominates. |
-| 02 | [Two moons](experiments/01_two_moons/) | 100% from 4 labels; robust over a wide $(k, \sigma)$ range; fails by disconnection (small $k$) and label leakage (large $\sigma$). The small-$\sigma$ "failure" is float64 rounding: exact arithmetic gives 100%. |
+| 01 | [Agreement bowl](experiments/01_agreement_bowl/) | Two nearby points share a label with probability $\sum_i p_i^2$, between $1/k$ and $1$: the smoothness assumption is only informative where one class dominates. |
+| 02 | [Two moons](experiments/02_two_moons/) | 100% from 4 labels; robust over a wide $(k, \sigma)$ range; fails by disconnection (small $k$) and label leakage (large $\sigma$). The small-$\sigma$ "failure" is float64 rounding: exact arithmetic gives 100%. |
 
  
 ## References
