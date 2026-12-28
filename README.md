@@ -107,6 +107,6 @@ Run `pytest` from the repo root. There is one test file per module in `tests/`.
 7. Reproducing a published graph active-learning result
 
 ## References
-
-- J. Calder, *GraphLearning* Python package: <https://github.com/jwcalder/GraphLearning>
+- J. Calder, *GraphLearning* Python package: [Github]https://github.com/jwcalder/GraphLearning>
+- X. Zhu, Z. Ghahramani, J. Lafferty, *Semi-Supervised Learning Using Gaussian Fields and Harmonic Functions*, ICML 2003, pp. 912–919. [PDF](https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf)
 - J. Calder, B. Cook, M. Thorpe, D. Slepčev, *Poisson Learning: Graph-Based Semi-Supervised Learning at Very Low Label Rates*, ICML 2020. [arXiv:2006.11184](https://arxiv.org/abs/2006.11184)
