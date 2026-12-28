@@ -17,7 +17,7 @@ To plot it, the simplex is projected by dropping the last coordinate, $p_k = 1 -
 - $k = 2$: the curve $p_1^2 + (1 - p_1)^2$ on $[0, 1]$, minimum $1/2$.
 - $k = 3$: the surface $p_1^2 + p_2^2 + (1 - p_1 - p_2)^2$ over a triangle, minimum $1/3$.
 
-![Agreement bowl](figures/agreement_bowl.png)
+![Agreement bowl](results/agreement_bowl.png)
  
 ## Takeaway
  
@@ -26,7 +26,7 @@ Graph methods assume that strongly connected points share labels. This holds wit
 ## Run
  
 ```bash
-python experiments/02_agreement_bowl/agreement_bowl.py
+python experiments/01_agreement_bowl/experiment.py
 ```
  
-Saves `figures/agreement_bowl.png`. No randomness and no package code involved.
+Saves `results/agreement_bowl.png`. No randomness and no package code involved.
