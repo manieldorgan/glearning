@@ -4,8 +4,6 @@ Graph-based semi-supervised learning implemented from scratch in Python, for lea
 
 "From scratch" means that I write the method being studied myself. Supporting steps use NumPy, SciPy and scikit-learn: nearest-neighbor search uses `sklearn.neighbors.kneighbors_graph`, and the linear solve uses `numpy.linalg.solve`.
 
-**Status (Dec 2026):** binary Laplace learning on Euclidean $k$-NN graphs, with a test suite and two experiments.
-
 ## Experiments
 
 | | Experiment | Finding |
@@ -65,28 +63,6 @@ python experiments/02_two_moons/experiment.py
 
 The script saves its figures to the experiment's `results/` folder. Random seeds are fixed in the script, and `environment.yml` pins the package versions.
 
-## The math
-
-**Graph.** Each point $x_i$ is joined to its $k$ nearest neighbors, with Gaussian weights
-
-$$W_{ij} = \exp\left(-\frac{\lVert x_i - x_j \rVert^2}{\sigma^2}\right),$$
-
-and the graph is symmetrized by keeping an edge if either endpoint chose it: $W_{ij} = \max(W_{ij}, W_{ji})$.
-
-**Laplacian.** $L = D - W$, where $D = \text{diag}(d_1, \dots, d_n)$ and $d_i = \sum_j W_{ij}$. For any $u \in \mathbb{R}^n$,
-
-$$u^\top L u = \frac{1}{2} \sum_{i,j} W_{ij} (u_i - u_j)^2,$$
-
-which is small exactly when $u$ varies little across strong edges.
-
-**Laplace learning.** Given labels $y_\ell$ on a labeled set $\ell$, find $u$ minimizing $u^\top L u$ subject to $u_\ell = y_\ell$. Splitting $L$ into labeled and unlabeled blocks, the minimizer solves
-
-$$L_{UU}\, u_U = -L_{U\ell}\, y_\ell,$$
-
-and predictions are $\text{sign}(u)$. The system has a unique solution when every connected component of the graph contains a label.
-
-**Numerical caveat.** When weights span many orders of magnitude (very small $\sigma$), $L_{UU}$ can be so ill-conditioned that float64 results are meaningless. As a rule of thumb, a solve keeps about $16 - \log_{10} \kappa(L_{UU})$ trustworthy digits. The two-moons write-up has a case with $\kappa \approx 2 \times 10^{50}$.
-
 ## Layout
 
 ```
@@ -105,28 +81,20 @@ experiments/
         README.md   # the write-up
         results/    # figures
 ```
+## Testing
 
-## Extending the package
+Run `pytest` from the repo root. There is one test file per module in `tests/`.
 
-Each addition follows the same workflow, on its own branch:
+- **Property tests** run on every small graph in `CASES` (`tests/conftest.py`). They check facts that must hold for any graph: $L\mathbf{1} = 0$, $u^\top L u = \frac{1}{2}\sum_{i,j} W_{ij}(u_i - u_j)^2$, labels are kept, $u$ is harmonic at unlabeled nodes, and $\min y \le u_i \le \max y$. Adding a graph to `CASES` puts it through every property test.
+- **Known-value tests** compare against answers worked out by hand and stored in the case, such as $16/17$ and $15/17$ on two triangles joined by a weak bridge. Cases without a stored answer are skipped, which accounts for the skipped tests in a normal run.
+- **Validation against GraphLearning (planned):** `tests/test_graphlearning.py` will give the same weight matrix to glearning and to [GraphLearning](https://github.com/jwcalder/GraphLearning) and check that the solutions agree. These tests skip when GraphLearning is not installed.
 
-1. **Understand first.** Derive the method on paper before coding it.
-2. **Implement** it in the module it belongs to, or a new one, and export it from `__init__.py`.
-3. **Test** it in the matching `tests/test_<module>.py`:
-   - *Property tests* take the `graph_case` fixture and run on every case in `CASES`. Examples: $L\mathbf{1} = 0$, labels are kept, $u$ is harmonic at unlabeled nodes, and $\min y \le u_i \le \max y$.
-   - *Known-value tests* compare against an answer worked out by hand and stored in the case (for example `"u_expected"`), and skip cases without one.
-   - To add a test graph, add an entry to `CASES` in `tests/conftest.py`. Every property test then covers it automatically.
-4. **Check** that `pytest` passes, including the comparison tests against GraphLearning (planned).
-5. **Run an experiment** that shows the weakness being addressed, the fix, and the improvement, with seeds and settings recorded. Check $\kappa(L_{UU})$ before trusting results in extreme regimes.
-6. **Write it up** in `experiments/NN_name/README.md`.
-7. **Commit** code, figures and write-up together.
-
-### Conventions
+## Conventions
 
 - **Sparse arrays:** SciPy's `csr_array`, not the older `csr_matrix`.
 - **No hidden mutation:** functions never modify their inputs, unless that is their sole purpose.
-- **Randomness:** package functions take `rng=None` and start with `rng = np.random.default_rng(rng)`. Seeds are chosen only in scripts and tests, one per run; a run with several random processes splits its seed with `np.random.default_rng(seed).spawn(n)`.
-- **Imports:** each module imports what it uses; tests and experiments import only from `glearning`, never from submodules.
+- **Randomness:** package functions take `rng=None` and start with `rng = np.random.default_rng(rng)`. Seeds are chosen only in scripts and tests, one per run. A run with several random processes splits its seed with `np.random.default_rng(seed).spawn(n)`.
+- **Imports:** each module imports what it uses. Tests and experiments import only from `glearning`, never from submodules.
 
 ## Planned
 
