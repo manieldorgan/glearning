@@ -1,55 +1,71 @@
-"""Unnormalized graph Laplacians, L = D - W."""
+"""Graph-based semi-supervised learning solvers."""
+
+from typing import NoReturn
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy import sparse as sp
 
 
-def laplacian(W: NDArray[np.floating]) -> NDArray[np.floating]:
-    """Dense unnormalized graph Laplacian.
+def laplace_learning(
+    L: NDArray[np.floating],
+    labeled: NDArray[np.integer],
+    y: NDArray[np.floating],
+) -> NDArray[np.floating]:
+    """Laplace learning: harmonic extension of labels over a graph.
+
+    Finds the ``u`` that minimizes the Dirichlet energy ``u @ L @ u`` subject
+    to ``u[labeled] = y``, by solving ``L_UU u_U = -L_Ul y`` on the unlabeled
+    nodes ``U``.
 
     Parameters
     ----------
-    W : ndarray, shape (n, n)
-        Dense symmetric nonnegative weight matrix.
+    L : ndarray, shape (n, n)
+        Dense graph Laplacian, for example ``laplacian_sparse(W).toarray()``.
+    labeled : ndarray of int, shape (m,)
+        Indices of the labeled nodes, without repeats.
+    y : ndarray, shape (m,)
+        Label values for ``labeled``, in the same order. For binary
+        classification use -1 and +1 and predict with ``np.sign(u)``.
 
     Returns
     -------
-    L : ndarray, shape (n, n)
-        ``L = D - W``, where ``D`` is the diagonal matrix of degrees
-        ``d_i = sum_j W[i, j]``.
+    u : ndarray, shape (n,)
+        Solution on all nodes, with ``u[labeled] == y``. At each unlabeled
+        node, ``u`` is the weighted average of its neighbors' values.
 
-    See Also
-    --------
-    laplacian_sparse : Sparse version.
+    Raises
+    ------
+    numpy.linalg.LinAlgError
+        If ``L_UU`` is singular, which happens when some connected component
+        of the graph has no labeled node.
 
     Notes
     -----
-    For symmetric `W`, ``L`` is symmetric positive semidefinite, its rows sum
-    to zero, and ``u @ L @ u = 0.5 * sum_ij W[i, j] * (u[i] - u[j])**2``.
+    Uses a dense solve (``numpy.linalg.solve``), so memory and time scale as
+    ``n**2`` and ``n**3``. When the weights span many orders of magnitude,
+    ``L_UU`` can be too ill-conditioned for float64 to give a meaningful
+    answer.
     """
-    return np.diag(W.sum(axis=1)) - W
+    n = L.shape[0]
+    unlabeled = np.setdiff1d(
+        np.arange(n), labeled
+    )  # creates unlabeled indices
+    Luu = L[np.ix_(unlabeled, unlabeled)]
+    Lul = L[np.ix_(unlabeled, labeled)]
+    b = -Lul @ y
+    uu = np.linalg.solve(Luu, b)
+    u = np.zeros(n)
+    u[labeled] = y
+    u[unlabeled] = uu
+    return u
 
 
-def laplacian_sparse(
-    W: sp.sparray | sp.spmatrix | NDArray[np.floating],
-) -> sp.csr_array:
-    """Sparse unnormalized graph Laplacian.
+def slaplace_learning() -> NoReturn:
+    """Sparse version of `laplace_learning`. Not implemented yet.
 
-    Parameters
-    ----------
-    W : sparse array or ndarray, shape (n, n)
-        Symmetric nonnegative weight matrix. It is converted to ``csr_array``.
-
-    Returns
-    -------
-    L : csr_array, shape (n, n)
-        ``L = D - W``, where ``D`` is the diagonal matrix of degrees
-        ``d_i = sum_j W[i, j]``.
-
-    See Also
-    --------
-    laplacian : Dense version.
+    Raises
+    ------
+    NotImplementedError
+        Always.
     """
-    W_array = sp.csr_array(W)
-    return sp.diags_array(W_array.sum(axis=1)) - W_array
+    raise NotImplementedError

@@ -300,4 +300,3 @@ if __name__ == "__main__":
     plot_baseline(X, true_labels, base)
     plot_sweep(acc_grid, ks, mults)
     plot_gallery(X, gallery)
-    plt.show()

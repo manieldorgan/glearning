@@ -9,10 +9,10 @@ An apparent third failure for $\sigma \ll1$ turned out to be a numerical error; 
 **Data.** `make_moons(n_samples=500, noise=0.1, random_state=0)`, labels mapped to $\pm1$.
 
 **Pipeline** (all written and tested by me in this repo).
-1. **Graph:** $k$-nearest-neighbor search (Euclidean), Gaussian weights $W_{ij}=\exp(-(d(i,j)/\sigma)^2)$ on kept edges only to avoid `n_samples**2` operations, OR symmetrized.
+1. **Graph:** $k$-nearest-neighbor search (Euclidean), Gaussian weights $W_{ij}=\exp(-(d(i,j)/\sigma)^2)$ on kept edges only to avoid `n_samples**2` operations, then symmerized with $\text{max}(W,W^T)$.
 2. **Laplacian:** $L = D - W$, built sparse.
 3. **Solver:** Laplace learning by solving $L_{UU}\,u_U = -L_{U\ell}\,y_\ell$ (dense solve at $n = 500$), with values assembled back into node order.
-4. **Prediction:** $\text{sign}(u)$; accuracy measured only on unlabeled points for speedup.
+4. **Prediction:** $\text{sign}(u)$; accuracy measured only on unlabeled points since labeled points are correct by construction.
 
 **Checks.**
 - **Solver:** reproduces the exact values $16/17$ and $15/17$ on the six-node, two-triangle example, and $5/7$ and $3/7$ with the bridge weight raised to $1$.
@@ -64,3 +64,10 @@ Why 100% is the correct answer: as $\sigma\to 0$ the strongest edge dominates, s
 - **Few seeds:** $5$ per setting; the $k = 3$ row rests on one connected seed.
 - **Narrow scope:** two classes, random fixed labels, Euclidean distance only. No multiclass, active learning, Fermat distance or local scaling yet.
 - **Tiny $\sigma$ checked once:** exact arithmetic was run for one setting only; the rest of the $\sigma = 0.1$ column is presumed to be the same artifact.
+
+## 4. Run
+```bash
+python experiments/02_two_moons/experiment.py
+```
+
+Saves `results/baseline.png`, `results/sweep.png` and `results/gallery.png`, and takes a few seconds. The data and every label draw use fixed seeds (`make_moons` with `random_state=0`; label seeds 0–4 in the sweep). The σ = 0.1 × median column is float64 rounding noise, so those cells can differ across machines and library versions (see above). The interval-arithmetic check is not part of this script.
