@@ -103,8 +103,7 @@ Run `pytest` from the repo root. There is one test file per module in `tests/`.
 3. Multiclass Laplace learning
 4. Poisson learning
 5. An active-learning loop: cold start, then uncertainty sampling
-6. Low-label-rate behavior as dimension grows (Laplace vs. Poisson)
-7. Reproducing a published graph active-learning result
+6. Reproducing a published graph active-learning result
 
 ## References
 - J. Calder, *GraphLearning* Python package: [Github](https://github.com/jwcalder/GraphLearning)
