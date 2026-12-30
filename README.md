@@ -1,8 +1,8 @@
 # glearning
 
-Graph-based semi-supervised learning implemented from scratch in Python, for learning and for reuse in my research. Each method gets tests, an experiment, and a write-up that covers the math, the experiment, and the results.
+Graph-based semi-supervised learning implemented from scratch in Python. Each method gets tests, an experiment, and a write-up that covers the math, the experiment, and the results.
 
-"From scratch" means that I write the method being studied myself. Supporting steps use NumPy, SciPy and scikit-learn: nearest-neighbor search uses `sklearn.neighbors.kneighbors_graph`, and the linear solve uses `numpy.linalg.solve`.
+"From scratch" means that each addition is being implemented directly from the theory. The code still may rely on package functions, but their use in each addition does not diminish/reduce the novel portions of the addition. Each write-up says which library routines it relies on. For example: nearest-neighbor search uses `sklearn.neighbors.kneighbors_graph`, and the linear solve uses `numpy.linalg.solve`.
 
 ## Experiments
 
