@@ -19,3 +19,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: downloads data or takes more than a few seconds"]

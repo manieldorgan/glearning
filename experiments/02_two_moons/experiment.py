@@ -64,8 +64,7 @@ def run_experiment(X, true_labels, k, sigma, n_per_class, seed):
     if not result["ok"]:
         return result
 
-    L = glr.laplacian_sparse(W).toarray()
-    result["u"] = glr.laplace_learning(L, result["labeled"], y)
+    result["u"] = glr.laplace_learning(W, result["labeled"], y)
     result["pred"] = np.sign(result["u"])
 
     mask = np.ones(result["u"].size, dtype=bool)

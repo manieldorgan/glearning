@@ -12,3 +12,4 @@ dependencies:
   - pip=26.2.2
   - pip:
       - graphlearning==1.7.5
+      - git+https://github.com/manieldorgan/math-from-scratch.git@<1b05ed3fef421f504f294990d338c204651bd159>

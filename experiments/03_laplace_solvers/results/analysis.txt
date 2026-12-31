@@ -1,0 +1,62 @@
+Error at node 1 of the two triangles (should be 0):
+          dense: 0.00e+00
+  sparse_direct: 0.00e+00
+             cg: 0.00e+00
+
+Largest difference, sparse direct against dense: 1.40e-09
+
+----- blobs (1 connected components) -----
+labels extra accuracy     se     kappa  it 1e-02  it 1e-04  it 1e-06  it 1e-08  it 1e-10
+     1     0   0.9667 0.0333  2.21e+03        52        86       110       153       183
+     5     0   1.0000 0.0000  1.75e+03        34        71        92       115       140
+    25     0   1.0000 0.0000  1.75e+03        20        53        70        82        96
+   125     0   1.0000 0.0000  7.02e+01         8        22        30        37        43
+
+----- noisy_blobs (1 connected components) -----
+labels extra accuracy     se     kappa  it 1e-02  it 1e-04  it 1e-06  it 1e-08  it 1e-10
+     1     0   0.7101 0.0538  1.90e+03        70       126       155       182       206
+     5     0   0.8601 0.0103  1.28e+03        40        92       121       150       174
+    25     0   0.8769 0.0051  1.27e+03        21        54        78        95       110
+   125     0   0.8830 0.0025  4.88e+01         8        22        29        36        43
+
+----- moons (1 connected components) -----
+labels extra accuracy     se     kappa  it 1e-02  it 1e-04  it 1e-06  it 1e-08  it 1e-10
+     1     0   0.9491 0.0499  8.81e+03        98       188       212       225       237
+     5     0   0.9990 0.0000  1.65e+03        62       104       142       176       200
+    25     0   0.9989 0.0000  1.98e+02        29        52        70        90       108
+   125     0   0.9987 0.0000  4.10e+01        10        22        32        40        46
+
+----- Iterations at tol = 1e-10 -----
+Slope of iterations against kappa, all runs: 0.217 measured, at most 0.500 predicted
+       blobs: slope 0.161, iterations / bound from 0.00 to 0.59
+ noisy_blobs: slope 0.376, iterations / bound from 0.12 to 0.63
+       moons: slope 0.258, iterations / bound from 0.05 to 0.83
+
+----- Largest condition numbers -----
+       blobs: largest 8.33e+07, runs above 1e4: 4
+ noisy_blobs: largest 2.83e+03, runs above 1e4: 0
+       moons: largest 1.75e+05, runs above 1e4: 4
+
+----- CG against the dense solve, all runs -----
+    tol median error largest error runs with flips most flips
+  1e-02     4.98e-01      9.83e-01              26        332
+  1e-04     1.62e-03      3.78e-02               0          0
+  1e-06     1.13e-05      3.80e-04               0          0
+  1e-08     1.38e-07      2.24e-06               0          0
+  1e-10     9.36e-10      4.70e-08               0          0
+Runs in total: 120
+
+----- Median solve time in milliseconds -----
+     dataset labels         dense sparse_direct            cg
+       blobs      1         12.87          2.72         11.43
+       blobs      5         12.77          2.67          8.46
+       blobs     25         11.92          2.32          5.57
+       blobs    125          9.02          1.21          1.93
+ noisy_blobs      1         12.68          3.19         12.44
+ noisy_blobs      5         12.89          3.05         10.25
+ noisy_blobs     25         11.86          2.53          6.46
+ noisy_blobs    125          9.05          1.26          1.91
+       moons      1         12.59          2.00         13.63
+       moons      5         12.76          1.99         11.43
+       moons     25         12.07          1.87          6.01
+       moons    125         10.04          1.42          2.24
